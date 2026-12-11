@@ -1,0 +1,3544 @@
+{
+  "info": {
+    "_postman_id": "ba307c75-ee91-5a31-8ebe-a563b2f945a1",
+    "name": "Совместные покупки - микросервисы (ЛР4)",
+    "description": "Подготовленные GET и POST запросы ко всем сервисам через API Gateway. Порядок: 00 (токены), затем 01 и 02 по порядку (Runner), остальное - в любом порядке.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "00. Подготовка (токены и проверка запуска)",
+      "description": "Запустите эти запросы первыми: они получают токены. Система должна быть запущена: python scripts/run_local.py",
+      "item": [
+        {
+          "name": "Токен: организатор maria (роли ORGANIZER, PARTICIPANT)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{keycloak}}/realms/gp/protocol/openid-connect/token",
+            "description": "Мок-Keycloak. Пароль всех тестовых пользователей: password. Токен сохраняется в переменную token_maria.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"grant_type\": \"password\",\n  \"username\": \"maria\",\n  \"password\": \"password\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Токен получен\", function () {",
+                  "    pm.expect(pm.response.code).to.equal(200);",
+                  "    pm.collectionVariables.set('token_maria', pm.response.json().access_token);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Токен: участник ivan",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{keycloak}}/realms/gp/protocol/openid-connect/token",
+            "description": "Мок-Keycloak. Пароль всех тестовых пользователей: password. Токен сохраняется в переменную token_ivan.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"grant_type\": \"password\",\n  \"username\": \"ivan\",\n  \"password\": \"password\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Токен получен\", function () {",
+                  "    pm.expect(pm.response.code).to.equal(200);",
+                  "    pm.collectionVariables.set('token_ivan', pm.response.json().access_token);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Токен: участник anna",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{keycloak}}/realms/gp/protocol/openid-connect/token",
+            "description": "Мок-Keycloak. Пароль всех тестовых пользователей: password. Токен сохраняется в переменную token_anna.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"grant_type\": \"password\",\n  \"username\": \"anna\",\n  \"password\": \"password\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Токен получен\", function () {",
+                  "    pm.expect(pm.response.code).to.equal(200);",
+                  "    pm.collectionVariables.set('token_anna', pm.response.json().access_token);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Токен: участник petr",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{keycloak}}/realms/gp/protocol/openid-connect/token",
+            "description": "Мок-Keycloak. Пароль всех тестовых пользователей: password. Токен сохраняется в переменную token_petr.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"grant_type\": \"password\",\n  \"username\": \"petr\",\n  \"password\": \"password\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Токен получен\", function () {",
+                  "    pm.expect(pm.response.code).to.equal(200);",
+                  "    pm.collectionVariables.set('token_petr', pm.response.json().access_token);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Токен: администратор admin",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{keycloak}}/realms/gp/protocol/openid-connect/token",
+            "description": "Мок-Keycloak. Пароль всех тестовых пользователей: password. Токен сохраняется в переменную token_admin.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"grant_type\": \"password\",\n  \"username\": \"admin\",\n  \"password\": \"password\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Токен получен\", function () {",
+                  "    pm.expect(pm.response.code).to.equal(200);",
+                  "    pm.collectionVariables.set('token_admin', pm.response.json().access_token);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Токен: сервисный аккаунт (для /internal/**)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{keycloak}}/realms/gp/protocol/openid-connect/token",
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"grant_type\": \"client_credentials\",\n  \"client_id\": \"gp-service\",\n  \"client_secret\": \"service-secret\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Токен сервисного аккаунта получен\", function () {",
+                  "    pm.expect(pm.response.code).to.equal(200);",
+                  "    pm.collectionVariables.set('token_service', pm.response.json().access_token);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Проверка: Gateway",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{gateway}}/health",
+            "description": "",
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Статус ответа 200\", function () {",
+                  "    pm.expect(pm.response.code).to.equal(200);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Проверка: purchase-service (напрямую)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{purchase_direct}}/health",
+            "description": "",
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Статус ответа 200\", function () {",
+                  "    pm.expect(pm.response.code).to.equal(200);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Проверка: participation-service (напрямую)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{participation_direct}}/health",
+            "description": "",
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Статус ответа 200\", function () {",
+                  "    pm.expect(pm.response.code).to.equal(200);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Проверка: брокер (топики и оффсеты)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{broker}}/debug/topics",
+            "description": "",
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Статус ответа 200\", function () {",
+                  "    pm.expect(pm.response.code).to.equal(200);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "01. Сценарий: успешное закрытие набора и завершение закупки",
+      "description": "Полный путь закупки по всем сервисам. Запросы нужно выполнять по порядку (Runner: Run collection) - переменные purchase_id, charge_*, participation_* заполняются автоматически.",
+      "item": [
+        {
+          "name": "1.1 Создать закупку (организатор)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}"
+              }
+            ],
+            "url": "{{gateway}}/api/v1/purchases",
+            "description": "POST /api/v1/purchases. Обязателен заголовок Idempotency-Key (здесь {{$guid}} - новый на каждый вызов). Публикуется событие purchase.published.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Кофе в зёрнах Арабика 1 кг\",\n  \"description\": \"Берём у обжарщика, срок хранения 6 месяцев\",\n  \"category\": \"GROCERIES\",\n  \"unit\": \"KG\",\n  \"quantityStep\": 0.5,\n  \"minTotalQuantity\": 5,\n  \"maxTotalQuantity\": 30,\n  \"retailUnitPrice\": {\n    \"amount\": \"1600.00\",\n    \"currency\": \"RUB\"\n  },\n  \"wholesaleUnitPrice\": {\n    \"amount\": \"1250.00\",\n    \"currency\": \"RUB\"\n  },\n  \"priceTiers\": [\n    {\n      \"fromTotalQuantity\": 10,\n      \"unitPrice\": {\n        \"amount\": \"1150.00\",\n        \"currency\": \"RUB\"\n      }\n    }\n  ],\n  \"recruitmentDeadline\": \"{{deadline}}\",\n  \"pickupLocation\": \"Общежитие №3, комната вахтёра\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_maria}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set('deadline', new Date(Date.now() + 7*24*3600*1000).toISOString().replace(/\\.\\d+Z$/, 'Z'));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Статус ответа 201\", function () {",
+                  "    pm.expect(pm.response.code).to.equal(201);",
+                  "});",
+                  "pm.test(\"Закупка открыта, цена за единицу - оптовая\", function () {",
+                  "    const j = pm.response.json();",
+                  "    pm.expect(j.status).to.equal('OPEN');",
+                  "    pm.expect(j.currentUnitPrice.amount).to.equal('1250.00');",
+                  "    pm.collectionVariables.set('purchase_id', j.id);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "1.2 Записаться: ivan, 2.5 кг",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}"
+              }
+            ],
+            "url": "{{gateway}}/api/v1/purchases/{{purchase_id}}/participations",
+            "description": "Если получили 404: participation-service ещё не получил событие purchase.published, повторите запрос через секунду (согласованность в конечном счёте). Здесь запрос ждёт 2,5 с автоматически.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"quantity\": 2.5\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_ivan}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// ждём, пока события дойдут до подписчиков (согласованность в конечном счёте)",
+                  "setTimeout(function () {}, 2500);"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Статус ответа 201\", function () {",
+                  "    pm.expect(pm.response.code).to.equal(201);",
+                  "});",
+                  "pm.test(\"Участие ACTIVE, показана ориентировочная сумма\", function () {",
+                  "    const j = pm.response.json();",
+                  "    pm.expect(j.status).to.equal('ACTIVE');",
+                  "    pm.expect(j.estimatedAmount.amount).to.equal('3125.00');",
+                  "    pm.collectionVariables.set('participation_ivan', j.id);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "1.3 Записаться: anna, 3 кг",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}"
+              }
+            ],
+            "url": "{{gateway}}/api/v1/purchases/{{purchase_id}}/participations",
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"quantity\": 3\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_anna}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Статус ответа 201\", function () {",
+                  "    pm.expect(pm.response.code).to.equal(201);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "1.4 Записаться: petr, 5 кг",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}"
+              }
+            ],
+            "url": "{{gateway}}/api/v1/purchases/{{purchase_id}}/participations",
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"quantity\": 5\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_petr}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Статус ответа 201\", function () {",
+                  "    pm.expect(pm.response.code).to.equal(201);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "1.5 Прогресс набора",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{gateway}}/api/v1/purchases/{{purchase_id}}/progress",
+            "description": "",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_ivan}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Статус ответа 200\", function () {",
+                  "    pm.expect(pm.response.code).to.equal(200);",
+                  "});",
+                  "pm.test(\"Набрано 10.5 кг, минимум достигнут, цена по ступени 1150.00\", function () {",
+                  "    const j = pm.response.json();",
+                  "    pm.expect(j.collectedQuantity).to.equal(10.5);",
+                  "    pm.expect(j.participantsCount).to.equal(3);",
+                  "    pm.expect(j.minVolumeReached).to.equal(true);",
+                  "    pm.expect(j.currentUnitPrice.amount).to.equal('1150.00');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "1.6 Карточка закупки (счётчики пришли по событиям)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{gateway}}/api/v1/purchases/{{purchase_id}}",
+            "description": "",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_maria}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// ждём, пока события дойдут до подписчиков (согласованность в конечном счёте)",
+                  "setTimeout(function () {}, 1200);"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Статус ответа 200\", function () {",
+                  "    pm.expect(pm.response.code).to.equal(200);",
+                  "});",
+                  "pm.test(\"purchase-service получил счётчики из participation-service\", function () {",
+                  "    const j = pm.response.json();",
+                  "    pm.expect(j.participantsCount).to.equal(3);",
+                  "    pm.expect(j.collectedQuantity).to.equal(10.5);",
+                  "    pm.expect(j.status).to.equal('OPEN');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "1.7 Закрыть набор (запуск саги)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}"
+              }
+            ],
+            "url": "{{gateway}}/api/v1/purchases/{{purchase_id}}/close-recruitment",
+            "description": "Сага: purchase -> participation (freeze, синхронно) -> событие closing-started -> settlement создаёт начисления -> RECRUITMENT_CLOSED. Смотрите логи сервисов: один requestId проходит через все.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_maria}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Принято: 202 Accepted\", function () {",
+                  "    pm.expect(pm.response.code).to.equal(202);",
+                  "});",
+                  "pm.test(\"Закупка в техническом статусе CLOSING\", function () {",
+                  "    pm.expect(pm.response.json().status).to.equal('CLOSING');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "1.8 Статус после саги",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{gateway}}/api/v1/purchases/{{purchase_id}}",
+            "description": "",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_maria}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// ждём, пока события дойдут до подписчиков (согласованность в конечном счёте)",
+                  "setTimeout(function () {}, 2500);"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Статус ответа 200\", function () {",
+                  "    pm.expect(pm.response.code).to.equal(200);",
+                  "});",
+                  "pm.test(\"Сага завершена: RECRUITMENT_CLOSED, цена зафиксирована\", function () {",
+                  "    const j = pm.response.json();",
+                  "    pm.expect(j.status).to.equal('RECRUITMENT_CLOSED');",
+                  "    pm.expect(j.finalUnitPrice.amount).to.equal('1150.00');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "1.9 Начисления по закупке (организатор)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{gateway}}/api/v1/purchases/{{purchase_id}}/charges",
+            "description": "",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_maria}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Статус ответа 200\", function () {",
+                  "    pm.expect(pm.response.code).to.equal(200);",
+                  "});",
+                  "pm.test(\"3 предварительных начисления\", function () {",
+                  "    const j = pm.response.json();",
+                  "    pm.expect(j.totalElements).to.equal(3);",
+                  "    j.items.forEach(function (c) { pm.expect(c.status).to.equal('PRELIMINARY'); });",
+                  "    const names = {}; ['maria','ivan','anna','petr'].forEach(n => names[pm.collectionVariables.get('user_' + n)] = n);",
+                  "    j.items.forEach(function (c) { pm.collectionVariables.set('charge_' + names[c.userId], c.id); });",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "1.10 Мои начисления (ivan)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{gateway}}/api/v1/users/me/charges",
+            "description": "",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_ivan}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Статус ответа 200\", function () {",
+                  "    pm.expect(pm.response.code).to.equal(200);",
+                  "});",
+                  "pm.test(\"2.5 кг x 1150.00 = 2875.00\", function () {",
+                  "    const c = pm.response.json().items.find(function (x) { return x.purchaseId === pm.collectionVariables.get('purchase_id'); });",
+                  "    pm.expect(c.itemsAmount.amount).to.equal('2875.00');",
+                  "    pm.expect(c.deliveryShare.amount).to.equal('0.00');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "1.11 Отметить оплату до заказа (ожидается отказ)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{gateway}}/api/v1/charges/{{charge_ivan}}/mark-paid",
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_maria}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Статус ответа 409\", function () {",
+                  "    pm.expect(pm.response.code).to.equal(409);",
+                  "});",
+                  "pm.test(\"Код ошибки CHARGE_NOT_FINAL\", function () {",
+                  "    pm.expect(pm.response.json().code).to.equal('CHARGE_NOT_FINAL');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "1.12 Оформить заказ у поставщика (доставка 600.00)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}"
+              }
+            ],
+            "url": "{{gateway}}/api/v1/purchases/{{purchase_id}}/order",
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"supplierName\": \"ООО «Зерно и кофе»\",\n  \"orderNumber\": \"A-2041\",\n  \"deliveryCost\": {\n    \"amount\": \"600.00\",\n    \"currency\": \"RUB\"\n  },\n  \"expectedDeliveryDate\": \"2026-12-20\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_maria}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Статус ответа 200\", function () {",
+                  "    pm.expect(pm.response.code).to.equal(200);",
+                  "});",
+                  "pm.test(\"Статус ORDERED\", function () {",
+                  "    pm.expect(pm.response.json().status).to.equal('ORDERED');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "1.13 Окончательные начисления (доставка распределена)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{gateway}}/api/v1/purchases/{{purchase_id}}/charges",
+            "description": "",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_maria}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// ждём, пока события дойдут до подписчиков (согласованность в конечном счёте)",
+                  "setTimeout(function () {}, 2500);"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Статус ответа 200\", function () {",
+                  "    pm.expect(pm.response.code).to.equal(200);",
+                  "});",
+                  "pm.test(\"Все UNPAID, сумма долей доставки равна 600.00\", function () {",
+                  "    const items = pm.response.json().items;",
+                  "    let cents = 0;",
+                  "    items.forEach(function (c) { pm.expect(c.status).to.equal('UNPAID'); cents += Math.round(parseFloat(c.deliveryShare.amount) * 100); });",
+                  "    pm.expect(cents).to.equal(60000);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "1.14 Сводка расчётов",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{gateway}}/api/v1/purchases/{{purchase_id}}/settlement",
+            "description": "",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_maria}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Статус ответа 200\", function () {",
+                  "    pm.expect(pm.response.code).to.equal(200);",
+                  "});",
+                  "pm.test(\"Итого 12675.00 = 10.5 x 1150 + 600\", function () {",
+                  "    const j = pm.response.json();",
+                  "    pm.expect(j.stage).to.equal('FINAL');",
+                  "    pm.expect(j.totalAmount.amount).to.equal('12675.00');",
+                  "    pm.expect(j.unpaidCount).to.equal(3);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "1.15 Отметить: товар доставлен",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "{{gateway}}/api/v1/purchases/{{purchase_id}}/deliver",
+            "description": "",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_maria}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Статус ответа 200\", function () {",
+                  "    pm.expect(pm.response.code).to.equal(200);",
+                  "});",
+                  "pm.test(\"Статус DELIVERED\", function () {",
+                  "    pm.expect(pm.response.json().status).to.equal('DELIVERED');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "1.16 Участники закупки (готовы к выдаче)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{gateway}}/api/v1/purchases/{{purchase_id}}/participations",
+            "description": "",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_maria}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// ждём, пока события дойдут до подписчиков (согласованность в конечном счёте)",
+                  "setTimeout(function () {}, 2500);"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Статус ответа 200\", function () {",
+                  "    pm.expect(pm.response.code).to.equal(200);",
+                  "});",
+                  "pm.test(\"Все READY_FOR_PICKUP\", function () {",
+                  "    const items = pm.response.json().items;",
+                  "    items.forEach(function (p) { pm.expect(p.status).to.equal('READY_FOR_PICKUP'); });",
+                  "    const names = {}; ['maria','ivan','anna','petr'].forEach(n => names[pm.collectionVariables.get('user_' + n)] = n);",
+                  "    items.forEach(function (p) { pm.collectionVariables.set('participation_' + names[p.userId], p.id); });",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "1.17 Выдача: ivan",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "{{gateway}}/api/v1/participations/{{participation_ivan}}/handover",
+            "description": "",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_maria}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Статус ответа 200\", function () {",
+                  "    pm.expect(pm.response.code).to.equal(200);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "1.18 Выдача: anna",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "{{gateway}}/api/v1/participations/{{participation_anna}}/handover",
+            "description": "",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_maria}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Статус ответа 200\", function () {",
+                  "    pm.expect(pm.response.code).to.equal(200);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "1.19 Выдача: petr",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "{{gateway}}/api/v1/participations/{{participation_petr}}/handover",
+            "description": "",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_maria}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Статус ответа 200\", function () {",
+                  "    pm.expect(pm.response.code).to.equal(200);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "1.20 Оплата: ivan",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{gateway}}/api/v1/charges/{{charge_ivan}}/mark-paid",
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"note\": \"СБП\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_maria}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Статус ответа 200\", function () {",
+                  "    pm.expect(pm.response.code).to.equal(200);",
+                  "});",
+                  "pm.test(\"PAID\", function () {",
+                  "    pm.expect(pm.response.json().status).to.equal('PAID');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "1.21 Оплата: anna",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{gateway}}/api/v1/charges/{{charge_anna}}/mark-paid",
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"note\": \"Наличные\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_maria}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Статус ответа 200\", function () {",
+                  "    pm.expect(pm.response.code).to.equal(200);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "1.22 Оплата: petr",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{gateway}}/api/v1/charges/{{charge_petr}}/mark-paid",
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_maria}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Статус ответа 200\", function () {",
+                  "    pm.expect(pm.response.code).to.equal(200);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "1.23 Итоговый статус закупки",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{gateway}}/api/v1/purchases/{{purchase_id}}",
+            "description": "",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_maria}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// ждём, пока события дойдут до подписчиков (согласованность в конечном счёте)",
+                  "setTimeout(function () {}, 2500);"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Статус ответа 200\", function () {",
+                  "    pm.expect(pm.response.code).to.equal(200);",
+                  "});",
+                  "pm.test(\"Закупка COMPLETED\", function () {",
+                  "    pm.expect(pm.response.json().status).to.equal('COMPLETED');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "1.24 Письма участника ivan (журнал уведомлений)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{gateway}}/api/v1/users/me/notifications",
+            "description": "Тексты писем смотрите в логе notification-service (мок SMTP пишет письма в лог).",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_ivan}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Статус ответа 200\", function () {",
+                  "    pm.expect(pm.response.code).to.equal(200);",
+                  "});",
+                  "pm.test(\"Письма отправлены (набор закрыт, окончательная сумма, можно забирать)\", function () {",
+                  "    const items = pm.response.json().items;",
+                  "    pm.expect(items.length).to.be.above(2);",
+                  "    items.forEach(function (n) { pm.expect(n.status).to.equal('SENT'); });",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "1.25 События брокера: топик purchases",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{broker}}/debug/topics/purchases",
+            "description": "Все события закупки по порядку: purchase.published, closing-started, recruitment-closed, ordered, delivered, completed.",
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Статус ответа 200\", function () {",
+                  "    pm.expect(pm.response.code).to.equal(200);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "02. Сценарий: сбой на шаге расчёта и компенсация саги",
+      "description": "Показывает согласованность данных при сбое: после отказа участники разморожены, начислений нет, закупка снова открыта. Подробности - в логах (grep по correlationId).",
+      "item": [
+        {
+          "name": "2.1 Создать закупку",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}"
+              }
+            ],
+            "url": "{{gateway}}/api/v1/purchases",
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Чай улун 500 г\",\n  \"description\": \"Берём у обжарщика, срок хранения 6 месяцев\",\n  \"category\": \"GROCERIES\",\n  \"unit\": \"KG\",\n  \"quantityStep\": 0.5,\n  \"minTotalQuantity\": 5,\n  \"maxTotalQuantity\": 30,\n  \"retailUnitPrice\": {\n    \"amount\": \"1600.00\",\n    \"currency\": \"RUB\"\n  },\n  \"wholesaleUnitPrice\": {\n    \"amount\": \"1250.00\",\n    \"currency\": \"RUB\"\n  },\n  \"priceTiers\": [\n    {\n      \"fromTotalQuantity\": 10,\n      \"unitPrice\": {\n        \"amount\": \"1150.00\",\n        \"currency\": \"RUB\"\n      }\n    }\n  ],\n  \"recruitmentDeadline\": \"{{deadline}}\",\n  \"pickupLocation\": \"Общежитие №3, комната вахтёра\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_maria}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set('deadline', new Date(Date.now() + 7*24*3600*1000).toISOString().replace(/\\.\\d+Z$/, 'Z'));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Статус ответа 201\", function () {",
+                  "    pm.expect(pm.response.code).to.equal(201);",
+                  "});",
+                  "pm.test(\"OPEN\", function () {",
+                  "    pm.collectionVariables.set('purchase_id', pm.response.json().id);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "2.2 Записаться: ivan, 3 кг",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}"
+              }
+            ],
+            "url": "{{gateway}}/api/v1/purchases/{{purchase_id}}/participations",
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"quantity\": 3\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_ivan}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// ждём, пока события дойдут до подписчиков (согласованность в конечном счёте)",
+                  "setTimeout(function () {}, 2500);"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Статус ответа 201\", function () {",
+                  "    pm.expect(pm.response.code).to.equal(201);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "2.3 Записаться: anna, 3 кг",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}"
+              }
+            ],
+            "url": "{{gateway}}/api/v1/purchases/{{purchase_id}}/participations",
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"quantity\": 3\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_anna}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Статус ответа 201\", function () {",
+                  "    pm.expect(pm.response.code).to.equal(201);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "2.4 ВКЛЮЧИТЬ сбой (participation-service не отдаёт список участников)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{participation_direct}}/internal/v1/chaos",
+            "description": "Служебный dev-эндпоинт (CHAOS_ENABLED=1) имитирует недоступность внутреннего метода GET /internal/v1/purchases/{id}/participations.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"failInternalList\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_service}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Статус ответа 200\", function () {",
+                  "    pm.expect(pm.response.code).to.equal(200);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "2.5 Закрыть набор",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}"
+              }
+            ],
+            "url": "{{gateway}}/api/v1/purchases/{{purchase_id}}/close-recruitment",
+            "description": "Сразу видно 202, но дальше settlement-service не сможет получить участников: 4 попытки с растущей паузой, потом charges-failed.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_maria}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// ждём, пока события дойдут до подписчиков (согласованность в конечном счёте)",
+                  "setTimeout(function () {}, 1200);"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Статус ответа 202\", function () {",
+                  "    pm.expect(pm.response.code).to.equal(202);",
+                  "});",
+                  "pm.test(\"freeze прошёл, сага идёт (CLOSING)\", function () {",
+                  "    pm.expect(pm.response.json().status).to.equal('CLOSING');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "2.6 Статус закупки: КОМПЕНСАЦИЯ - вернулась в OPEN",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{gateway}}/api/v1/purchases/{{purchase_id}}",
+            "description": "Ждёт 8 секунд: пока settlement исчерпает повторы, purchase откатит сагу и participation разморозит участников.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_maria}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// ждём, пока события дойдут до подписчиков (согласованность в конечном счёте)",
+                  "setTimeout(function () {}, 8000);"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Статус ответа 200\", function () {",
+                  "    pm.expect(pm.response.code).to.equal(200);",
+                  "});",
+                  "pm.test(\"Закупка снова OPEN, цена не зафиксирована\", function () {",
+                  "    const j = pm.response.json();",
+                  "    pm.expect(j.status).to.equal('OPEN');",
+                  "    pm.expect(j.finalUnitPrice).to.equal(undefined);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "2.7 Участники разморожены (ACTIVE)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{gateway}}/api/v1/purchases/{{purchase_id}}/participations",
+            "description": "",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_maria}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Статус ответа 200\", function () {",
+                  "    pm.expect(pm.response.code).to.equal(200);",
+                  "});",
+                  "pm.test(\"Все ACTIVE\", function () {",
+                  "    pm.response.json().items.forEach(function (p) { pm.expect(p.status).to.equal('ACTIVE'); });",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "2.8 Начислений нет",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{gateway}}/api/v1/purchases/{{purchase_id}}/charges",
+            "description": "",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_maria}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Статус ответа 200\", function () {",
+                  "    pm.expect(pm.response.code).to.equal(200);",
+                  "});",
+                  "pm.test(\"Пусто\", function () {",
+                  "    pm.expect(pm.response.json().totalElements).to.equal(0);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "2.9 ВЫКЛЮЧИТЬ сбой (participation-service не отдаёт список участников)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{participation_direct}}/internal/v1/chaos",
+            "description": "Служебный dev-эндпоинт (CHAOS_ENABLED=1) имитирует недоступность внутреннего метода GET /internal/v1/purchases/{id}/participations.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"failInternalList\": false\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_service}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Статус ответа 200\", function () {",
+                  "    pm.expect(pm.response.code).to.equal(200);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "2.10 Повторно закрыть набор (новый Idempotency-Key)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}"
+              }
+            ],
+            "url": "{{gateway}}/api/v1/purchases/{{purchase_id}}/close-recruitment",
+            "description": "",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_maria}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Статус ответа 202\", function () {",
+                  "    pm.expect(pm.response.code).to.equal(202);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "2.11 Статус: теперь сага проходит",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{gateway}}/api/v1/purchases/{{purchase_id}}",
+            "description": "",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_maria}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// ждём, пока события дойдут до подписчиков (согласованность в конечном счёте)",
+                  "setTimeout(function () {}, 2500);"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Статус ответа 200\", function () {",
+                  "    pm.expect(pm.response.code).to.equal(200);",
+                  "});",
+                  "pm.test(\"RECRUITMENT_CLOSED\", function () {",
+                  "    pm.expect(pm.response.json().status).to.equal('RECRUITMENT_CLOSED');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "2.12 События брокера: команда participation.unfreeze",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{broker}}/debug/topics/participation-commands",
+            "description": "Видна команда компенсации participation.unfreeze. Событие purchase.closing-failed - в топике purchases.",
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Статус ответа 200\", function () {",
+                  "    pm.expect(pm.response.code).to.equal(200);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "2.13 Письма организатора (в т.ч. «Не удалось закрыть набор»)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{gateway}}/api/v1/users/me/notifications",
+            "description": "",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_maria}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Статус ответа 200\", function () {",
+                  "    pm.expect(pm.response.code).to.equal(200);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "03. Идемпотентность и обработка ошибок",
+      "description": "Идемпотентность по Idempotency-Key, единый формат ошибок (application/problem+json), права доступа.",
+      "item": [
+        {
+          "name": "3.1 Создать закупку с фиксированным ключом (1-й вызов)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{demo_key}}"
+              }
+            ],
+            "url": "{{gateway}}/api/v1/purchases",
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Орехи кешью 1 кг\",\n  \"description\": \"Берём у обжарщика, срок хранения 6 месяцев\",\n  \"category\": \"GROCERIES\",\n  \"unit\": \"KG\",\n  \"quantityStep\": 0.5,\n  \"minTotalQuantity\": 5,\n  \"maxTotalQuantity\": 30,\n  \"retailUnitPrice\": {\n    \"amount\": \"1600.00\",\n    \"currency\": \"RUB\"\n  },\n  \"wholesaleUnitPrice\": {\n    \"amount\": \"1250.00\",\n    \"currency\": \"RUB\"\n  },\n  \"priceTiers\": [\n    {\n      \"fromTotalQuantity\": 10,\n      \"unitPrice\": {\n        \"amount\": \"1150.00\",\n        \"currency\": \"RUB\"\n      }\n    }\n  ],\n  \"recruitmentDeadline\": \"{{deadline}}\",\n  \"pickupLocation\": \"Общежитие №3, комната вахтёра\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_maria}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set('deadline', new Date(Date.now() + 7*24*3600*1000).toISOString().replace(/\\.\\d+Z$/, 'Z'));",
+                  "pm.collectionVariables.set('demo_key', pm.variables.replaceIn('{{$guid}}'));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Статус ответа 201\", function () {",
+                  "    pm.expect(pm.response.code).to.equal(201);",
+                  "});",
+                  "pm.test(\"Запомнили id\", function () {",
+                  "    pm.collectionVariables.set('idem_purchase_id', pm.response.json().id);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "3.2 Тот же запрос с тем же ключом (2-й вызов)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{demo_key}}"
+              }
+            ],
+            "url": "{{gateway}}/api/v1/purchases",
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Орехи кешью 1 кг\",\n  \"description\": \"Берём у обжарщика, срок хранения 6 месяцев\",\n  \"category\": \"GROCERIES\",\n  \"unit\": \"KG\",\n  \"quantityStep\": 0.5,\n  \"minTotalQuantity\": 5,\n  \"maxTotalQuantity\": 30,\n  \"retailUnitPrice\": {\n    \"amount\": \"1600.00\",\n    \"currency\": \"RUB\"\n  },\n  \"wholesaleUnitPrice\": {\n    \"amount\": \"1250.00\",\n    \"currency\": \"RUB\"\n  },\n  \"priceTiers\": [\n    {\n      \"fromTotalQuantity\": 10,\n      \"unitPrice\": {\n        \"amount\": \"1150.00\",\n        \"currency\": \"RUB\"\n      }\n    }\n  ],\n  \"recruitmentDeadline\": \"{{deadline}}\",\n  \"pickupLocation\": \"Общежитие №3, комната вахтёра\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_maria}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Статус ответа 201\", function () {",
+                  "    pm.expect(pm.response.code).to.equal(201);",
+                  "});",
+                  "pm.test(\"Вернулась та же закупка, заголовок Idempotent-Replay: true\", function () {",
+                  "    pm.expect(pm.response.json().id).to.equal(pm.collectionVariables.get('idem_purchase_id'));",
+                  "    pm.expect(pm.response.headers.get('Idempotent-Replay')).to.equal('true');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "3.3 Тот же ключ, другое тело - конфликт",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{demo_key}}"
+              }
+            ],
+            "url": "{{gateway}}/api/v1/purchases",
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Совсем другая закупка\",\n  \"description\": \"Берём у обжарщика, срок хранения 6 месяцев\",\n  \"category\": \"GROCERIES\",\n  \"unit\": \"KG\",\n  \"quantityStep\": 0.5,\n  \"minTotalQuantity\": 5,\n  \"maxTotalQuantity\": 30,\n  \"retailUnitPrice\": {\n    \"amount\": \"1600.00\",\n    \"currency\": \"RUB\"\n  },\n  \"wholesaleUnitPrice\": {\n    \"amount\": \"1250.00\",\n    \"currency\": \"RUB\"\n  },\n  \"priceTiers\": [\n    {\n      \"fromTotalQuantity\": 10,\n      \"unitPrice\": {\n        \"amount\": \"1150.00\",\n        \"currency\": \"RUB\"\n      }\n    }\n  ],\n  \"recruitmentDeadline\": \"{{deadline}}\",\n  \"pickupLocation\": \"Общежитие №3, комната вахтёра\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_maria}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Статус ответа 409\", function () {",
+                  "    pm.expect(pm.response.code).to.equal(409);",
+                  "});",
+                  "pm.test(\"IDEMPOTENCY_KEY_REUSED\", function () {",
+                  "    pm.expect(pm.response.json().code).to.equal('IDEMPOTENCY_KEY_REUSED');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "3.4 Без Idempotency-Key",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{gateway}}/api/v1/purchases",
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Кофе в зёрнах Арабика 1 кг\",\n  \"description\": \"Берём у обжарщика, срок хранения 6 месяцев\",\n  \"category\": \"GROCERIES\",\n  \"unit\": \"KG\",\n  \"quantityStep\": 0.5,\n  \"minTotalQuantity\": 5,\n  \"maxTotalQuantity\": 30,\n  \"retailUnitPrice\": {\n    \"amount\": \"1600.00\",\n    \"currency\": \"RUB\"\n  },\n  \"wholesaleUnitPrice\": {\n    \"amount\": \"1250.00\",\n    \"currency\": \"RUB\"\n  },\n  \"priceTiers\": [\n    {\n      \"fromTotalQuantity\": 10,\n      \"unitPrice\": {\n        \"amount\": \"1150.00\",\n        \"currency\": \"RUB\"\n      }\n    }\n  ],\n  \"recruitmentDeadline\": \"{{deadline}}\",\n  \"pickupLocation\": \"Общежитие №3, комната вахтёра\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_maria}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set('deadline', new Date(Date.now() + 7*24*3600*1000).toISOString().replace(/\\.\\d+Z$/, 'Z'));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Статус ответа 400\", function () {",
+                  "    pm.expect(pm.response.code).to.equal(400);",
+                  "});",
+                  "pm.test(\"Ошибка в поле заголовка\", function () {",
+                  "    pm.expect(pm.response.json().errors[0].field).to.equal('Idempotency-Key');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "3.5 Ошибка валидации",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}"
+              }
+            ],
+            "url": "{{gateway}}/api/v1/purchases",
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"ab\",\n  \"category\": \"X\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_maria}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Статус ответа 400\", function () {",
+                  "    pm.expect(pm.response.code).to.equal(400);",
+                  "});",
+                  "pm.test(\"Problem Details со списком ошибок по полям\", function () {",
+                  "    const j = pm.response.json();",
+                  "    pm.expect(j.code).to.equal('VALIDATION_ERROR');",
+                  "    pm.expect(j.errors.length).to.be.above(2);",
+                  "    pm.expect(pm.response.headers.get('Content-Type')).to.include('application/problem+json');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "3.6 Участник пытается создать закупку",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}"
+              }
+            ],
+            "url": "{{gateway}}/api/v1/purchases",
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Кофе в зёрнах Арабика 1 кг\",\n  \"description\": \"Берём у обжарщика, срок хранения 6 месяцев\",\n  \"category\": \"GROCERIES\",\n  \"unit\": \"KG\",\n  \"quantityStep\": 0.5,\n  \"minTotalQuantity\": 5,\n  \"maxTotalQuantity\": 30,\n  \"retailUnitPrice\": {\n    \"amount\": \"1600.00\",\n    \"currency\": \"RUB\"\n  },\n  \"wholesaleUnitPrice\": {\n    \"amount\": \"1250.00\",\n    \"currency\": \"RUB\"\n  },\n  \"priceTiers\": [\n    {\n      \"fromTotalQuantity\": 10,\n      \"unitPrice\": {\n        \"amount\": \"1150.00\",\n        \"currency\": \"RUB\"\n      }\n    }\n  ],\n  \"recruitmentDeadline\": \"{{deadline}}\",\n  \"pickupLocation\": \"Общежитие №3, комната вахтёра\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_ivan}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set('deadline', new Date(Date.now() + 7*24*3600*1000).toISOString().replace(/\\.\\d+Z$/, 'Z'));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Статус ответа 403\", function () {",
+                  "    pm.expect(pm.response.code).to.equal(403);",
+                  "});",
+                  "pm.test(\"FORBIDDEN\", function () {",
+                  "    pm.expect(pm.response.json().code).to.equal('FORBIDDEN');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "3.7 Запрос без токена",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{gateway}}/api/v1/purchases",
+            "description": "",
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Статус ответа 401\", function () {",
+                  "    pm.expect(pm.response.code).to.equal(401);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "3.8 Закупка не найдена",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{gateway}}/api/v1/purchases/00000000-0000-4000-8000-000000000000",
+            "description": "",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_maria}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Статус ответа 404\", function () {",
+                  "    pm.expect(pm.response.code).to.equal(404);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "3.9 Количество не кратно шагу (0.5)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}"
+              }
+            ],
+            "url": "{{gateway}}/api/v1/purchases/{{idem_purchase_id}}/participations",
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"quantity\": 2.3\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_ivan}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// ждём, пока события дойдут до подписчиков (согласованность в конечном счёте)",
+                  "setTimeout(function () {}, 2500);"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Статус ответа 400\", function () {",
+                  "    pm.expect(pm.response.code).to.equal(400);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "3.10 Записаться (для проверки повтора)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}"
+              }
+            ],
+            "url": "{{gateway}}/api/v1/purchases/{{idem_purchase_id}}/participations",
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"quantity\": 1\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_ivan}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Статус ответа 201\", function () {",
+                  "    pm.expect(pm.response.code).to.equal(201);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "3.11 Повторная запись тем же пользователем",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}"
+              }
+            ],
+            "url": "{{gateway}}/api/v1/purchases/{{idem_purchase_id}}/participations",
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"quantity\": 1\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_ivan}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Статус ответа 409\", function () {",
+                  "    pm.expect(pm.response.code).to.equal(409);",
+                  "});",
+                  "pm.test(\"PARTICIPATION_EXISTS\", function () {",
+                  "    pm.expect(pm.response.json().code).to.equal('PARTICIPATION_EXISTS');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "3.12 Закрыть набор при недоборе (набрано 1 кг, минимум 5)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}"
+              }
+            ],
+            "url": "{{gateway}}/api/v1/purchases/{{idem_purchase_id}}/close-recruitment",
+            "description": "",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_maria}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Статус ответа 409\", function () {",
+                  "    pm.expect(pm.response.code).to.equal(409);",
+                  "});",
+                  "pm.test(\"MIN_VOLUME_NOT_REACHED, закупка осталась открытой\", function () {",
+                  "    pm.expect(pm.response.json().code).to.equal('MIN_VOLUME_NOT_REACHED');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "3.13 Внутренний эндпоинт через Gateway - недоступен",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{gateway}}/internal/v1/purchases/{{idem_purchase_id}}",
+            "description": "",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_maria}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Статус ответа 404\", function () {",
+                  "    pm.expect(pm.response.code).to.equal(404);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "3.14 Внутренний эндпоинт напрямую с токеном пользователя",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{purchase_direct}}/internal/v1/purchases/{{idem_purchase_id}}",
+            "description": "",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_maria}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Статус ответа 403\", function () {",
+                  "    pm.expect(pm.response.code).to.equal(403);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "3.15 Внутренний эндпоинт напрямую с сервисным токеном",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{purchase_direct}}/internal/v1/purchases/{{idem_purchase_id}}",
+            "description": "",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_service}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Статус ответа 200\", function () {",
+                  "    pm.expect(pm.response.code).to.equal(200);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "04. Комментарии (синхронный вызов comment -> purchase)",
+      "description": "comment-service при добавлении синхронно вызывает purchase-service (GET /internal/v1/purchases/{id}). Смотрите вызов в логах обоих сервисов.",
+      "item": [
+        {
+          "name": "4.1 Добавить комментарий",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}"
+              }
+            ],
+            "url": "{{gateway}}/api/v1/purchases/{{idem_purchase_id}}/comments",
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"text\": \"Помол делаете? Мне нужен под турку.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_ivan}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Статус ответа 201\", function () {",
+                  "    pm.expect(pm.response.code).to.equal(201);",
+                  "});",
+                  "pm.test(\"Комментарий создан\", function () {",
+                  "    pm.collectionVariables.set('comment_id', pm.response.json().id);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "4.2 Ответить организатором",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}"
+              }
+            ],
+            "url": "{{gateway}}/api/v1/purchases/{{idem_purchase_id}}/comments",
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"text\": \"Нет, только зерном.\",\n  \"parentId\": \"{{comment_id}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_maria}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Статус ответа 201\", function () {",
+                  "    pm.expect(pm.response.code).to.equal(201);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "4.3 Список комментариев (по 1 на странице)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{gateway}}/api/v1/purchases/{{idem_purchase_id}}/comments?limit=1",
+            "description": "",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_anna}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Статус ответа 200\", function () {",
+                  "    pm.expect(pm.response.code).to.equal(200);",
+                  "});",
+                  "pm.test(\"Есть nextCursor\", function () {",
+                  "    pm.expect(pm.response.json().nextCursor).to.be.a('string');",
+                  "    pm.collectionVariables.set('cursor', pm.response.json().nextCursor);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "4.4 Следующая страница по курсору",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{gateway}}/api/v1/purchases/{{idem_purchase_id}}/comments?limit=1&cursor={{cursor}}",
+            "description": "",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_anna}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Статус ответа 200\", function () {",
+                  "    pm.expect(pm.response.code).to.equal(200);",
+                  "});",
+                  "pm.test(\"Вторая страница, дальше пусто\", function () {",
+                  "    const j = pm.response.json();",
+                  "    pm.expect(j.items.length).to.equal(1);",
+                  "    pm.expect(j.nextCursor).to.equal(null);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "4.5 Изменить свой комментарий",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{gateway}}/api/v1/comments/{{comment_id}}",
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"text\": \"Помол делаете? Нужен под турку, 500 г.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_ivan}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Статус ответа 200\", function () {",
+                  "    pm.expect(pm.response.code).to.equal(200);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "4.6 Удалить чужой комментарий (не организатор)",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{gateway}}/api/v1/comments/{{comment_id}}",
+            "description": "",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_anna}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Статус ответа 403\", function () {",
+                  "    pm.expect(pm.response.code).to.equal(403);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "4.7 Удалить комментарий организатором закупки",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{gateway}}/api/v1/comments/{{comment_id}}",
+            "description": "",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_maria}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Статус ответа 204\", function () {",
+                  "    pm.expect(pm.response.code).to.equal(204);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "4.8 Комментарий к несуществующей закупке",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}"
+              }
+            ],
+            "url": "{{gateway}}/api/v1/purchases/00000000-0000-4000-8000-000000000000/comments",
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"text\": \"Есть кто?\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_ivan}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Статус ответа 404\", function () {",
+                  "    pm.expect(pm.response.code).to.equal(404);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "05. Уведомления, модерация, справочные GET-запросы",
+      "description": "",
+      "item": [
+        {
+          "name": "5.1 Настройки уведомлений (по умолчанию)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{gateway}}/api/v1/notification-preferences",
+            "description": "",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_ivan}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Статус ответа 200\", function () {",
+                  "    pm.expect(pm.response.code).to.equal(200);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "5.2 Отключить письма организатора",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{gateway}}/api/v1/notification-preferences",
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"emailEnabled\": true,\n  \"participantMessages\": true,\n  \"organizerMessages\": false\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_maria}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Статус ответа 200\", function () {",
+                  "    pm.expect(pm.response.code).to.equal(200);",
+                  "});",
+                  "pm.test(\"Сохранено\", function () {",
+                  "    pm.expect(pm.response.json().organizerMessages).to.equal(false);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "5.3 Включить обратно",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{gateway}}/api/v1/notification-preferences",
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"emailEnabled\": true,\n  \"participantMessages\": true,\n  \"organizerMessages\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_maria}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Статус ответа 200\", function () {",
+                  "    pm.expect(pm.response.code).to.equal(200);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "5.4 Список закупок",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{gateway}}/api/v1/purchases?size=5",
+            "description": "",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_ivan}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Статус ответа 200\", function () {",
+                  "    pm.expect(pm.response.code).to.equal(200);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "5.5 Список закупок со статусом",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{gateway}}/api/v1/purchases?status=OPEN&page=0&size=5",
+            "description": "",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_ivan}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Статус ответа 200\", function () {",
+                  "    pm.expect(pm.response.code).to.equal(200);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "5.6 Мои закупки (организатор)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{gateway}}/api/v1/organizers/me/purchases",
+            "description": "",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_maria}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Статус ответа 200\", function () {",
+                  "    pm.expect(pm.response.code).to.equal(200);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "5.7 Мои участия (ivan)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{gateway}}/api/v1/users/me/participations",
+            "description": "",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_ivan}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Статус ответа 200\", function () {",
+                  "    pm.expect(pm.response.code).to.equal(200);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "5.8 Все закупки для модерации (admin)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{gateway}}/api/v1/admin/purchases?size=5",
+            "description": "",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_admin}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Статус ответа 200\", function () {",
+                  "    pm.expect(pm.response.code).to.equal(200);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "5.9 Модерация: отменить закупку (admin)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{gateway}}/api/v1/admin/purchases/{{idem_purchase_id}}/cancel",
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"comment\": \"Нарушение правил площадки\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_admin}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Статус ответа 200\", function () {",
+                  "    pm.expect(pm.response.code).to.equal(200);",
+                  "});",
+                  "pm.test(\"CANCELLED, причина MODERATION\", function () {",
+                  "    const j = pm.response.json();",
+                  "    pm.expect(j.status).to.equal('CANCELLED');",
+                  "    pm.expect(j.cancelReason).to.equal('MODERATION');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "5.10 Участия отменены вместе с закупкой",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{gateway}}/api/v1/users/me/participations",
+            "description": "",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_ivan}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// ждём, пока события дойдут до подписчиков (согласованность в конечном счёте)",
+                  "setTimeout(function () {}, 2500);"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Статус ответа 200\", function () {",
+                  "    pm.expect(pm.response.code).to.equal(200);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "5.11 Поиск (discovery-service не реализован в ЛР4)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{gateway}}/api/v1/discovery/purchases?q=кофе",
+            "description": "",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_ivan}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"501: discovery-service будет реализован позже\", function () {",
+                  "    pm.expect(pm.response.code).to.equal(501);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "gateway",
+      "value": "http://127.0.0.1:8080"
+    },
+    {
+      "key": "keycloak",
+      "value": "http://127.0.0.1:8099"
+    },
+    {
+      "key": "broker",
+      "value": "http://127.0.0.1:9099"
+    },
+    {
+      "key": "purchase_direct",
+      "value": "http://127.0.0.1:8081"
+    },
+    {
+      "key": "participation_direct",
+      "value": "http://127.0.0.1:8082"
+    },
+    {
+      "key": "user_maria",
+      "value": "0b8f4a1e-5d34-4c0a-9f1b-6a2d3c4e5f60"
+    },
+    {
+      "key": "user_ivan",
+      "value": "9e1b2c3d-4f50-4a61-8b72-c3d4e5f60718"
+    },
+    {
+      "key": "user_anna",
+      "value": "a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5d"
+    },
+    {
+      "key": "user_petr",
+      "value": "b2c3d4e5-f6a7-4b8c-9d0e-1f2a3b4c5d6e"
+    },
+    {
+      "key": "demo_key",
+      "value": ""
+    }
+  ]
+}
