@@ -1,9 +1,3 @@
-# CI/CD для микросервисной системы «Совместные покупки» (лабораторная работа №5)
-#
-# Этапы:  test (сборка и тесты)  ->  package (сборка Docker-образов)  ->  publish (GHCR)  ->  deploy-staging (Docker Compose на раннере)
-# - на Pull Request выполняются test, lint-openapi и package (образы собираются, но не публикуются);
-# - на push в main дополнительно выполняются publish и deploy-staging;
-# - вручную: Actions -> CI/CD -> Run workflow (флажок demo_failure намеренно роняет тест для демонстрации красного прогона).
 name: CI/CD
 
 on:
@@ -18,11 +12,9 @@ on:
         type: boolean
         default: false
 
-# Права по умолчанию - только чтение; запись в реестр пакетов выдана отдельно и только job'у publish.
 permissions:
   contents: read
 
-# Новый коммит в Pull Request отменяет устаревший прогон; прогоны main не отменяются, чтобы не оборвать публикацию.
 concurrency:
   group: ci-cd-${{ github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
@@ -31,7 +23,6 @@ env:
   PYTHON_VERSION: "3.12"
 
 jobs:
-  # ---------------------------------------------------------------- сборка и тесты
   test:
     name: Сборка и тесты
     runs-on: ubuntu-latest
@@ -44,7 +35,7 @@ jobs:
         uses: actions/setup-python@v5
         with:
           python-version: ${{ env.PYTHON_VERSION }}
-          cache: pip                          # кэш зависимостей между прогонами
+          cache: pip
           cache-dependency-path: requirements.txt
 
       - name: Установить зависимости
@@ -57,7 +48,7 @@ jobs:
         run: python tools/check_contracts.py api
 
       - name: Unit- и интеграционные тесты
-        shell: bash                           # включает pipefail: падение тестов не скрывается за tee
+        shell: bash
         env:
           CI_DEMO_FAIL: ${{ github.event_name == 'workflow_dispatch' && inputs.demo_failure && '1' || '0' }}
         run: python -m unittest discover -s tests -v 2>&1 | tee test.log
@@ -70,7 +61,6 @@ jobs:
           tail -n 6 test.log >> "$GITHUB_STEP_SUMMARY" || true
           echo '```' >> "$GITHUB_STEP_SUMMARY"
 
-  # ---------------------------------------------------------------- необязательные проверки (не блокируют)
   lint-openapi:
     name: Линтинг OpenAPI и аудит зависимостей
     runs-on: ubuntu-latest
@@ -83,7 +73,7 @@ jobs:
           node-version: "20"
 
       - name: Redocly lint (информационно)
-        continue-on-error: true               # замечания видны в логе, но прогон не краснеет
+        continue-on-error: true
         run: npx --yes @redocly/cli@1 lint api/*.yaml
 
       - uses: actions/setup-python@v5
@@ -96,14 +86,13 @@ jobs:
           python -m pip install pip-audit
           pip-audit -r requirements.txt
 
-  # ---------------------------------------------------------------- упаковка: образ на каждый сервис
   package:
     name: Образ ${{ matrix.name }}
     needs: test
     runs-on: ubuntu-latest
     timeout-minutes: 15
     strategy:
-      fail-fast: false                        # сбой одного образа не отменяет сборку остальных
+      fail-fast: false
       matrix:
         include:
           - { name: gateway,               module: services.gateway.main }
@@ -124,10 +113,10 @@ jobs:
         with:
           context: .
           push: false
-          load: true                          # образ нужен локально для проверки ниже
+          load: true
           build-args: SERVICE_MODULE=${{ matrix.module }}
           tags: gp-${{ matrix.name }}:ci
-          cache-from: type=gha,scope=gp-image  # кэш слоёв: общий для всех образов (слои совпадают)
+          cache-from: type=gha,scope=gp-image
           cache-to: type=gha,scope=gp-image,mode=max
 
       - name: Проверить, что модуль сервиса запускается из образа
@@ -135,7 +124,6 @@ jobs:
           docker run --rm --entrypoint python gp-${{ matrix.name }}:ci \
             -c "import importlib, os; importlib.import_module(os.environ['SERVICE_MODULE']); print('OK', os.environ['SERVICE_MODULE'])"
 
-  # ---------------------------------------------------------------- публикация образов (только main)
   publish:
     name: Публикация ${{ matrix.name }}
     needs: [test, package]
@@ -144,7 +132,7 @@ jobs:
     timeout-minutes: 15
     permissions:
       contents: read
-      packages: write                         # только здесь: запись в GitHub Container Registry
+      packages: write
     strategy:
       fail-fast: false
       matrix:
@@ -170,7 +158,7 @@ jobs:
         with:
           registry: ghcr.io
           username: ${{ github.actor }}
-          password: ${{ secrets.GITHUB_TOKEN }}   # временный токен прогона: в репозитории секретов нет
+          password: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Теги и метаданные образа
         id: meta
@@ -192,14 +180,13 @@ jobs:
           cache-from: type=gha,scope=gp-image
           cache-to: type=gha,scope=gp-image,mode=max
 
-  # ---------------------------------------------------------------- деплой в staging: Docker Compose на раннере
   deploy-staging:
     name: Деплой в staging и сквозная проверка
     needs: publish
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 15
-    environment: staging                      # в репозитории появится окружение staging и история деплоев
+    environment: staging
     steps:
       - uses: actions/checkout@v4
 
